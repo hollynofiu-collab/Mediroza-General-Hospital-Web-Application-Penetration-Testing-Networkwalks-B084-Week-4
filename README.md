@@ -1,3 +1,4 @@
+
 # Mediroza-General-Hospital-Web-Application-Penetration-Testing-Networkwalks-B084-Week-4
 
 ### Project Overview
@@ -86,3 +87,48 @@ The publicly exposed SQL backup was examined after its synthetic challenge-data 
 | Python 3 | Local analysis of SQL backup|
 | Netcat | Service banner inspection |
 | curl | HTTP requests, response headers, and resource inspection |
+
+## Findings and Proof of Exploitation
+
+# Finding 01: SQL Injection - Authentication Bypass.
+
+**Affected Endpoint:** `https://medirozahospital.com/patient/login.php`  
+**Affected Parameter:** `username`  
+**Severity:** High  
+**Vulnerability Type:** SQL Injection (CWE-89)
+
+# 1. Description
+
+Testing of the patient login functionality revealed an SQL injection vulnerability in the username parameter. The application improperly handled user-supplied input when processing authentication requests, allowing SQL syntax to interfere with the underlying database query.
+
+Initial testing with malformed SQL input produced visible MySQL syntax errors, confirming that database errors were exposed to the application response.
+
+# 2. Exploitation
+
+The following tests were performed:
+
+Entering admin with a random password returned Incorrect password.
+
+Supplying malformed SQL input (admin'__) triggered a MySQL syntax error.
+
+Further testing identified the following authentication bypass payload:
+
+Username:
+
+admin'--
+
+Password:
+
+A
+
+The payload successfully bypassed the login authentication process despite the use of an incorrect password.
+
+The -- comment syntax caused the remaining portion of the SQL query to be ignored, effectively interfering with the password verification condition.
+
+# 3. Impact and Evidence
+
+Successful exploitation granted access to the patient portal without valid password authentication.
+
+The portal displayed a My Lab Reports section containing three pathology report entries, each with a downloadable, password-protected PDF.
+
+This demonstrated that an unauthenticated user could gain access to a patient's report listing through SQL injection.
