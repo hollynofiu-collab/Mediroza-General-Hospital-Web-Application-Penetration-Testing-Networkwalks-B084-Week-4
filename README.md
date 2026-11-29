@@ -11,7 +11,7 @@
 | **Assessment Type** | Black-Box Web Application Penetration Test |
 | **Duration** | 5 Days |
 | **Approach** | Reconnaissance, enumeration, vulnerability assessment, exploitation and evidence collection |
-| **prepared by** |Nofiu Olamide |
+| **Prepared by** |Nofiu Olamide |
 
 An authorized security assessment was conducted to identify potential vulnerabilities in the hospital's web application, with particular attention to its patient login portal and authentication mechanisms.
 
