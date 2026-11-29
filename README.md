@@ -97,13 +97,13 @@ The publicly exposed SQL backup was examined after its synthetic challenge-data 
 **Severity:** High  
 **Vulnerability Type:** SQL Injection (CWE-89)
 
-# 1. Description
+### 1. Description
 
 Testing of the patient login functionality revealed an SQL injection vulnerability in the username parameter. The application improperly handled user-supplied input when processing authentication requests, allowing SQL syntax to interfere with the underlying database query.
 
 Initial testing with malformed SQL input produced visible MySQL syntax errors, confirming that database errors were exposed to the application response.
 
-# 2. Exploitation
+### 2. Exploitation
 
 The following tests were performed:
 
@@ -125,7 +125,7 @@ The payload successfully bypassed the login authentication process despite the u
 
 The -- comment syntax caused the remaining portion of the SQL query to be ignored, effectively interfering with the password verification condition.
 
-# 3. Impact and Evidence
+### 3. Impact and Evidence
 
 Successful exploitation granted access to the patient portal without valid password authentication.
 
