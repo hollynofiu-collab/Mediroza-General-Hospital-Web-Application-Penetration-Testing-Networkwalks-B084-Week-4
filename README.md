@@ -132,3 +132,7 @@ Successful exploitation granted access to the patient portal without valid passw
 The portal displayed a My Lab Reports section containing three pathology report entries, each with a downloadable, password-protected PDF.
 
 This demonstrated that an unauthenticated user could gain access to a patient's report listing through SQL injection.
+
+[View Evidence](./evidence/)
+
+
