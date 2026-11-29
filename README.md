@@ -56,23 +56,23 @@ The engagement also identified a Critical SQL Injection vulnerability in the pat
 
 The assessment followed a structured external penetration testing methodology.
 
-3.1 Reconnaissance
+### 3.1 Reconnaissance
 
 Initial information gathering focused on the target's IP address, domain configuration, DNS records, and externally exposed services.
 
-3.2 Service Enumeration
+### 3.2 Service Enumeration
 
 Nmap was used to identify open ports and determine the services operating on the target.
 
-3.3 Web Application Enumeration
+### 3.3 Web Application Enumeration
 
 The website was inspected using HTTP requests, source-code examination, directory discovery, and manual inspection of accessible pages.
 
-3.4 File and Directory Discovery
+### 3.4 File and Directory Discovery
 
 FFUF was used to identify publicly accessible directories and files.
 
-3.5 Information Disclosure Analysis
+### 3.5 Information Disclosure Analysis
 
 The publicly exposed SQL backup was examined after its synthetic challenge-data status was confirmed.
 
@@ -135,4 +135,106 @@ This demonstrated that an unauthenticated user could gain access to a patient's 
 
 [View Evidence](./evidence/)
 
+### 5. Recommendations
 
+Use parameterised SQL queries and prepared statements.
+
+Implement strict server-side input handling.
+
+Avoid exposing raw database errors to users.
+
+Enforce proper authentication checks before granting access to patient records.
+
+Review and audit access to sensitive patient reports.
+
+Conduct further testing to identify similar SQL injection vulnerabilities across other application endpoints.
+
+Conclusion: The patient login endpoint was vulnerable to SQL injection, and exploitation using admin'-- successfully bypassed authentication and exposed the patient's laboratory report listing.
+
+
+## Finding 2: Exposed Directory Listing and Database Backup Disclosure.
+
+**Affected URL:** `https://medirozahospital.com/old/`  
+**Exposed File:** `/old/mediroza_db_backup_2019.sql`  
+**Severity:** High  
+**Vulnerability Type:** Sensitive Information Disclosure / Directory Listing.
+
+### 1. Description
+
+During reconnaissance, the /old/ directory was discovered on the web server. Accessing the directory returned an HTTP 200 response and displayed an automatically generated directory listing (Index of /old/).
+
+The listing exposed a downloadable SQL database backup named mediroza_db_backup_2019.sql, which was publicly accessible without authentication.
+
+The website's robots.txt also contained a disallow rule for /old/, but this did not prevent direct access to the directory.
+
+
+### 2. Exploitation
+
+The following steps were performed:
+
+Navigated to https://medirozahospital.com/old/.
+
+Confirmed that directory listing was enabled and accessible.
+
+Identified the exposed mediroza_db_backup_2019.sql file.
+
+Downloaded the backup directly from the web server.
+
+Inspected the SQL file locally using command-line tools to identify its database structure and contents.
+
+**Filename:** `mediroza_db_backup_2019.sql`  
+**File Size:** 6,346 bytes  
+**Database Name:** `mediroza_hr`  
+**Backup Date:** 2019-08-27  
+**SHA-256:** `15d8b49ae104b073d5b0a7289189bdc3940bbab96168e9bdac882ac59feed257`
+
+### 3. Database Inspection Findings
+
+| Table | Records |
+|---|---:|
+| `staff` | 30 |
+| `shareholders` | 10 |
+The database contained sensitive organizational information, including:
+
+Staff names, job titles and departments.
+
+Email addresses and phone numbers.
+
+National identification numbers.
+
+Salary information and employment dates.
+
+Shareholder names, share quantities and ownership percentages.
+
+
+### 4. Security Impact
+
+An unauthenticated external user could access and download the exposed database backup without requiring application credentials.
+
+This could result in:
+
+Exposure of confidential employee and shareholder information.
+
+Privacy violations and potential identity theft.
+
+Disclosure of internal organizational and financial information.
+
+Further attacks using exposed organizational information.
+
+### 5. Recommendations
+
+Disable directory listing on the web server.
+
+Remove database backups and sensitive files from publicly accessible web directories.
+
+Store backups outside the web root with restricted access.
+
+Implement appropriate access controls for sensitive resources.
+
+Review the server for other exposed backup files and outdated directories.
+
+Treat any previously exposed sensitive information as potentially compromised.
+
+Conclusion: The /old/ directory exposed a downloadable SQL database backup containing staff and shareholder information. The backup was successfully retrieved and inspected, confirming unauthorized exposure of sensitive organizational data.
+
+[View Evidence](./evidence/)
